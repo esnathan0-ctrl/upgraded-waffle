@@ -1,0 +1,40 @@
+name: Build Dragon Armor (NeoForge 1.21.1)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Unpack dragonarmor-project.zip
+        run: |
+          if [ -f "dragonarmor-project.zip" ]; then
+            unzip -o dragonarmor-project.zip -d .
+          else
+            echo "dragonarmor-project.zip not found in repo root; using checked-out files"
+          fi
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x ./gradlew
+
+      - name: Build mod
+        run: ./gradlew build --no-daemon
+
+      - name: Upload built jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: dragonarmor-1.0.0
+          path: build/libs/*.jar
